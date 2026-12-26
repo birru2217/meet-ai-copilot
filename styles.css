@@ -1,0 +1,596 @@
+/* ========================================================
+   RESIZABLE TELEGRAM-STYLE GLASS HUD FOR MEET (v2.0)
+   ======================================================== */
+
+/* Hide Google Meet default bottom captions when enabled in Settings */
+body.copilot-hide-cc div[role="region"][aria-label*="caption" i],
+body.copilot-hide-cc div[aria-label*="caption" i],
+body.copilot-hide-cc div[jscontroller="D1tHje"],
+body.copilot-hide-cc div.nMHgad,
+body.copilot-hide-cc div.a4bIc,
+body.copilot-hide-cc div.iTTPOb,
+body.copilot-hide-cc div[jsname="YSxPC"],
+body.copilot-hide-cc div[jsname="tgaKEf"] {
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+/* FLOATING MINIMIZED APP ICON (TOP-RIGHT BELOW BROWSER BAR) */
+#biruk-minimized-icon {
+    position: fixed;
+    top: 16px;
+    right: 22px;
+    z-index: 99999999;
+    display: none; /* Hidden when main box is open */
+    align-items: center;
+    gap: 8px;
+    background: rgba(10, 15, 26, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 2px solid #00FF7F;
+    border-radius: 50px;
+    padding: 8px 16px;
+    color: #ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    box-shadow: 0 6px 25px rgba(0, 255, 127, 0.4);
+    cursor: pointer;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    user-select: none;
+}
+
+#biruk-minimized-icon:hover {
+    transform: scale(1.07);
+    box-shadow: 0 8px 32px rgba(0, 255, 127, 0.65);
+}
+
+#biruk-minimized-icon.is-running {
+    border-color: #ef4444;
+    box-shadow: 0 6px 25px rgba(239, 68, 68, 0.5);
+}
+
+/* MAIN TELEPROMPTER BOX */
+#biruk-teleprompter {
+    position: fixed;
+    top: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 660px;
+    height: 430px;
+    
+    resize: both;
+    overflow: hidden;
+    min-width: 420px;
+    min-height: 280px;
+    max-width: 95vw;
+    max-height: 92vh;
+    
+    background: rgba(10, 15, 26, 0.70);
+    backdrop-filter: blur(14px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(180%) !important;
+    
+    border: 1.5px solid rgba(0, 255, 127, 0.45);
+    border-radius: 18px;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.65), inset 0 0 15px rgba(0, 255, 127, 0.05);
+    z-index: 99999999;
+    padding: 12px 16px;
+    color: #ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+}
+
+/* HEADER */
+.copilot-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    cursor: move;
+    flex-shrink: 0;
+}
+
+.copilot-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: #00FF7F;
+    letter-spacing: 1px;
+    white-space: nowrap;
+}
+
+.copilot-brand-icon {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    object-fit: contain;
+    flex-shrink: 0;
+    display: block;
+}
+
+#biruk-minimized-icon .copilot-brand-icon {
+    width: 16px;
+    height: 16px;
+}
+
+#cc-indicator {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #00FF7F;
+    white-space: nowrap;
+}
+
+.copilot-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.control-btn {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.control-btn:hover {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+/* Start / Stop Button Styles */
+.btn-start-idle {
+    background: #00FF7F !important;
+    color: #000000 !important;
+    border-color: #00FF7F !important;
+    padding: 5px 14px !important;
+    font-weight: 800 !important;
+    box-shadow: 0 0 12px rgba(0, 255, 127, 0.35);
+}
+
+.btn-start-idle:hover {
+    background: #ffffff !important;
+    border-color: #ffffff !important;
+}
+
+.btn-stop-active {
+    background: rgba(239, 68, 68, 0.9) !important;
+    color: #ffffff !important;
+    border-color: #ef4444 !important;
+    padding: 5px 14px !important;
+    font-weight: 800 !important;
+    box-shadow: 0 0 14px rgba(239, 68, 68, 0.5);
+}
+
+.btn-stop-active:hover {
+    background: #dc2626 !important;
+}
+
+/* Refresh Button */
+.btn-refresh-icon {
+    font-size: 0.88rem;
+    padding: 4px 9px;
+}
+
+.btn-refresh-icon.spinning {
+    animation: spinOnce 0.5s ease;
+}
+
+@keyframes spinOnce {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* Settings Gear Icon */
+.btn-settings-gear {
+    font-size: 0.9rem;
+    padding: 4px 9px;
+    border-color: rgba(0, 255, 127, 0.4);
+}
+
+.btn-settings-gear:hover {
+    border-color: #00FF7F;
+    box-shadow: 0 0 10px rgba(0, 255, 127, 0.35);
+}
+
+.btn-settings-gear.is-active {
+    background: #00FF7F;
+    color: #000000;
+    border-color: #00FF7F;
+}
+
+/* Close / Minimize Button */
+.btn-minimize-hud {
+    font-size: 0.85rem;
+    padding: 4px 9px;
+    color: #fca5a5;
+    border-color: rgba(239, 68, 68, 0.35);
+}
+
+.btn-minimize-hud:hover {
+    background: rgba(239, 68, 68, 0.3) !important;
+    color: #ffffff;
+    border-color: #ef4444;
+}
+
+/* CHAT CONTAINER */
+#copilot-chat-container {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-right: 4px;
+}
+
+#copilot-chat-container::-webkit-scrollbar,
+.settings-body::-webkit-scrollbar {
+    width: 5px;
+}
+#copilot-chat-container::-webkit-scrollbar-thumb,
+.settings-body::-webkit-scrollbar-thumb {
+    background: rgba(0, 255, 127, 0.35);
+    border-radius: 8px;
+}
+
+.chat-bubble {
+    padding: 10px 14px;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    word-wrap: break-word;
+    border-radius: 14px;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.9);
+}
+
+.system-msg {
+    align-self: center;
+    background: rgba(0, 0, 0, 0.4);
+    border-radius: 20px;
+    font-size: 0.78rem;
+    color: #cbd5e1;
+    padding: 6px 14px;
+    text-align: center;
+}
+
+/* Interviewer Question (Left) */
+.question-msg {
+    align-self: flex-start !important;
+    max-width: 82%;
+    background: rgba(30, 41, 59, 0.78);
+    border: 1.5px solid rgba(56, 189, 248, 0.45);
+    border-radius: 14px 14px 14px 4px;
+    color: #f1f5f9;
+    text-align: left !important;
+    direction: ltr !important;
+}
+
+.speaker-tag-left {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: #38bdf8;
+    margin-bottom: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Suggested Answer (Right) */
+.ai-msg {
+    align-self: flex-end !important;
+    max-width: 90%;
+    background: rgba(6, 78, 59, 0.85);
+    border: 1.5px solid #00FF7F;
+    border-radius: 14px 14px 4px 14px;
+    color: #ffffff;
+    box-shadow: 0 4px 15px rgba(0, 255, 127, 0.25);
+    text-align: left !important;
+    direction: ltr !important;
+}
+
+.speaker-tag-right {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: #00FF7F;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.pulse-text {
+    color: #38bdf8;
+    font-style: italic;
+    animation: blinkText 1.2s infinite;
+}
+
+@keyframes blinkText {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+}
+
+/* Line-by-Line Breath Prompter */
+.ai-words-container {
+    display: block;
+}
+
+.prompter-line {
+    display: block;
+    margin-bottom: 10px;
+    line-height: 1.65;
+    position: relative;
+    padding-left: 8px;
+    border-left: 2.5px solid #00FF7F;
+}
+
+.prompter-line:last-child {
+    margin-bottom: 0;
+}
+
+.ai-word {
+    display: inline;
+    color: #ffffff;
+    font-size: inherit;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.ai-word.spoken-word {
+    color: #FFD700 !important;
+    opacity: 0.45;
+    text-decoration: underline rgba(255, 215, 0, 0.4);
+}
+
+/* ========================================================
+   SETTINGS & HELP PANEL STYLES
+   ======================================================== */
+#copilot-settings-panel {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow: hidden;
+}
+
+.settings-tabs {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 8px;
+}
+
+.settings-tab-btn {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #cbd5e1;
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.settings-tab-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+}
+
+.settings-tab-btn.active {
+    background: rgba(0, 255, 127, 0.18);
+    border-color: #00FF7F;
+    color: #00FF7F;
+}
+
+.settings-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    padding-right: 6px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.form-group label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #94a3b8;
+    letter-spacing: 0.3px;
+}
+
+.form-row {
+    display: flex;
+    gap: 10px;
+}
+
+.cfg-input,
+.cfg-textarea,
+.cfg-select {
+    width: 100%;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    padding: 8px 10px;
+    color: #ffffff;
+    font-size: 0.82rem;
+    font-family: inherit;
+    transition: border-color 0.2s ease;
+}
+
+.cfg-input:focus,
+.cfg-textarea:focus,
+.cfg-select:focus {
+    outline: none;
+    border-color: #00FF7F;
+}
+
+.cfg-select option {
+    background: #0f172a;
+    color: #ffffff;
+}
+
+.cfg-textarea {
+    resize: vertical;
+    min-height: 75px;
+    line-height: 1.45;
+}
+
+.get-key-link {
+    font-size: 0.72rem;
+    color: #38bdf8;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.get-key-link:hover {
+    text-decoration: underline;
+    color: #00FF7F;
+}
+
+.cfg-range {
+    width: 100%;
+    accent-color: #00FF7F;
+    cursor: pointer;
+}
+
+.cfg-checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.06);
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 0.8rem;
+    color: #e2e8f0;
+    cursor: pointer;
+}
+
+.cfg-checkbox-row input {
+    accent-color: #00FF7F;
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+}
+
+.settings-footer {
+    display: flex;
+    gap: 8px;
+    padding-top: 6px;
+    margin-top: auto;
+    flex-shrink: 0;
+}
+
+.cfg-btn-save {
+    flex: 2;
+    background: #00FF7F;
+    color: #000000;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.cfg-btn-save:hover {
+    background: #ffffff;
+}
+
+.cfg-btn-reset {
+    background: rgba(255, 215, 0, 0.15);
+    color: #FFD700;
+    border: 1px solid rgba(255, 215, 0, 0.4);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.78rem;
+    cursor: pointer;
+}
+
+.cfg-btn-reset:hover {
+    background: rgba(255, 215, 0, 0.3);
+}
+
+.cfg-btn-cancel {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.78rem;
+    cursor: pointer;
+}
+
+.cfg-btn-cancel:hover {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+/* Help Cards */
+.help-card {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-left: 3px solid #38bdf8;
+    border-radius: 10px;
+    padding: 10px 12px;
+}
+
+.help-card h4 {
+    margin: 0 0 4px 0;
+    font-size: 0.82rem;
+    color: #00FF7F;
+}
+
+.help-card p {
+    margin: 0;
+    font-size: 0.76rem;
+    line-height: 1.5;
+    color: #cbd5e1;
+}
+
+.help-card code {
+    background: rgba(0, 0, 0, 0.5);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: #FFD700;
+}
+
+.help-credit-card {
+    text-align: center;
+    font-size: 0.72rem;
+    color: #94a3b8;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 7px 10px;
+}
+
+.help-credit-card b {
+    color: #00FF7F;
+}

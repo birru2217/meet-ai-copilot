@@ -1,0 +1,13 @@
+# Distribution builds & archives
+dist/
+*.zip
+
+# OS & editor temporary files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.bak
+*.swp
+.vscode/
+.idea/
